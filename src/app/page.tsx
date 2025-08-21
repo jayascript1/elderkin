@@ -9,6 +9,8 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(false)
   const [isDarkMode, setIsDarkMode] = useState(false)
 
+
+
   const handleSendMessage = async () => {
     if (!message.trim() || isLoading) return
 

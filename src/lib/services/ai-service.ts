@@ -1,3 +1,5 @@
+import { config } from '../config'
+
 interface ConversationContext {
   messages: Array<{role: 'user' | 'assistant', content: string}>
   userLifeContext?: string
@@ -5,13 +7,19 @@ interface ConversationContext {
 }
 
 class ElderKinAIService {
-  private apiKey: string
   private baseUrl: string
 
   constructor() {
-    // Get API key from environment variable
-    this.apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY || ''
     this.baseUrl = 'https://api.openai.com/v1/chat/completions'
+  }
+
+  private getApiKey(): string {
+    const apiKey = config.openaiApiKey
+    
+    if (!apiKey) {
+      throw new Error('OpenAI API key not configured. Please check your environment variables.')
+    }
+    return apiKey
   }
 
   private createElderKinPrompt(context: ConversationContext): string {
@@ -42,9 +50,7 @@ Always respond with warmth, wisdom, and practical insight. Draw from timeless pr
   }
 
   async generateResponse(userMessage: string, context?: ConversationContext): Promise<string> {
-    if (!this.apiKey) {
-      throw new Error('OpenAI API key not configured')
-    }
+    const apiKey = this.getApiKey()
 
     const elderKinPrompt = this.createElderKinPrompt(context || { messages: [] })
 
@@ -53,7 +59,7 @@ Always respond with warmth, wisdom, and practical insight. Draw from timeless pr
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.apiKey}`
+          'Authorization': `Bearer ${apiKey}`
         },
         body: JSON.stringify({
           model: 'gpt-3.5-turbo',
